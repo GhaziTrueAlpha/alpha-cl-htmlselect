@@ -1,0 +1,37 @@
+(defun read-file-string (path)
+  (with-open-file (in path :external-format :utf-8)
+    (with-output-to-string (out)
+      (loop for line = (read-line in nil nil)
+            while line do
+              (write-string line out)
+              (write-char (code-char 10) out)))))
+
+(defun script-args ()
+  (let* ((argv sb-ext:*posix-argv*)
+         (tail (member "--script" argv :test #'string=)))
+    (cond (tail (cddr tail))
+          ((and argv (search ".lisp" (first argv))) (rest argv))
+          (t argv))))
+
+(defun main (args)
+  (let ((input nil) (row nil) (fields nil) (format "json")
+        (rest args))
+    (loop while rest do
+      (let ((a (pop rest)))
+        (cond ((string= a "--row") (setf row (pop rest)))
+              ((string= a "--field") (pop rest) (push "field" fields))
+              ((string= a "--format") (setf format (pop rest)))
+              ((null input) (setf input a))
+              (t (error "unexpected argument ~a" a)))))
+    (unless input (error "usage: htmlselect <file.html> --row SELECTOR --field SPEC ..."))
+    (let ((html (read-file-string input)))
+      (format t "htmlselect 0.1 input=~a chars=~d row=~a fields=~d format=~a~%"
+              input (length html) (or row "-") (length fields) format)
+      0)))
+
+(let ((code (handler-case (main (script-args))
+              (error (e)
+                (format *error-output* "error: ~a~%" e)
+                2))))
+  (finish-output)
+  (sb-ext:exit :code code))
