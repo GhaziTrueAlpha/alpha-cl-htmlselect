@@ -3,3 +3,6 @@
 ## v0.2.0 — 2020-01-21
 - prepare add tolerant HTML tokenizer, DOM tree builder, implicit closing, and entity decoding...
 
+## v0.3.0 — 2020-01-25
+- review add tolerant HTML tokenizer, DOM tree builder, implicit closing, and entity decoding implementation...
+
