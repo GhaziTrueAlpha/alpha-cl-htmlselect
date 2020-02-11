@@ -6,3 +6,6 @@
 ## v0.3.0 — 2020-01-25
 - review add tolerant HTML tokenizer, DOM tree builder, implicit closing, and entity decoding implementation...
 
+## v0.5.0 — 2020-02-11
+- capture implement selector matching, field projection, JSON/CSV output, and catalog fixture implementation...
+
