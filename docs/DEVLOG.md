@@ -9,3 +9,6 @@
 ## v0.5.0 — 2020-02-11
 - capture implement selector matching, field projection, JSON/CSV output, and catalog fixture implementation...
 
+## v0.10.0 — 2025-08-21
+- review add :not and :contains pseudo-classes plus NDJSON output and limit validation implementation notes...
+
