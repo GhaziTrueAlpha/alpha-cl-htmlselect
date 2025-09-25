@@ -12,3 +12,6 @@
 ## v0.10.0 — 2025-08-21
 - review add :not and :contains pseudo-classes plus NDJSON output and limit validation implementation notes...
 
+## v0.12.0 — 2025-09-25
+- polish extend SBCL checks for :not, :contains, NDJSON streaming, and limit validation implementation notes...
+
