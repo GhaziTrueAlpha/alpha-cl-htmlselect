@@ -33,8 +33,21 @@ run tests/edge.html --row "div.box:last-child" --field "key=[data-key]|attr:data
 grep -q '^\[{"key":"up-2"}\]$' "$BUILD/lastbox.json"
 run tests/edge.html --row "div.box[disabled]" --field "key=[data-key]|attr:data-key" > "$BUILD/disabled.json"
 grep -q '^\[{"key":"up-1"}\]$' "$BUILD/disabled.json"
+run samples/catalog.html --row 'article.card:not(.featured)' --field "sku=[data-sku]|attr:data-sku" > "$BUILD/not.json"
+grep -q '^\[{"sku":"B-200"},{"sku":"C-300"}\]$' "$BUILD/not.json"
+run samples/catalog.html --row '#specs tr:not(:first-child)' --field "second=td:nth-child(2)|text" > "$BUILD/notfirst.json"
+grep -q '^\[{"second":"Beta"}\]$' "$BUILD/notfirst.json"
+run samples/catalog.html --row 'article:contains(Timer)' --field "sku=[data-sku]|attr:data-sku" > "$BUILD/contains.json"
+grep -q '^\[{"sku":"B-200"}\]$' "$BUILD/contains.json"
+run samples/catalog.html --row 'article:contains("Amp & Node")' --field "sku=[data-sku]|attr:data-sku" > "$BUILD/containsq.json"
+grep -q '^\[{"sku":"A-100"}\]$' "$BUILD/containsq.json"
+run samples/catalog.html --row 'article.card' --field "sku=[data-sku]|attr:data-sku" --format ndjson --limit 2 > "$BUILD/two.ndjson"
+printf '%s\n%s\n' '{"sku":"A-100"}' '{"sku":"B-200"}' > "$BUILD/two.expected"
+cmp "$BUILD/two.expected" "$BUILD/two.ndjson"
+if run samples/catalog.html --row 'article' --field "x=h2|text" --limit 0 > "$BUILD/limit0.txt" 2>&1; then exit 1; fi
+grep -q 'positive integer' "$BUILD/limit0.txt"
 if run samples/catalog.html --row 'article[' --field "x=h2|text" > "$BUILD/bad.txt" 2>&1; then exit 1; fi
 grep -q '^error:' "$BUILD/bad.txt"
 if run samples/catalog.html --row 'article.card' --field "x=h2|bogus" > "$BUILD/badmode.txt" 2>&1; then exit 1; fi
 grep -q '^error:' "$BUILD/badmode.txt"
-echo "htmlselect edge checks passed"
+echo "htmlselect extended checks passed"
