@@ -15,3 +15,6 @@
 ## v0.12.0 — 2025-09-25
 - polish extend SBCL checks for :not, :contains, NDJSON streaming, and limit validation implementation notes...
 
+## v0.14.0 — 2026-01-08
+- outline harden tokenizer for unquoted self-closing values, spaced close tags, and duplicate attrs...
+
