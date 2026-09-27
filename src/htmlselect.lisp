@@ -53,7 +53,6 @@
         (loop while (and (< i n) (not (ws-p (char s i)))) do (incf i))
         (when (> i start) (push (subseq s start i) res))))
     (nreverse res)))
-
 (defun decode-entity (ent)
   (cond ((string= ent "amp") (values "&" t))
         ((string= ent "lt") (values "<" t))
@@ -89,7 +88,6 @@
                           (progn (write-char c out) (incf i))))
                     (progn (write-char c out) (incf i))))
               (progn (write-char c out) (incf i))))))))
-
 (defun read-name ()
   (let ((start *pos*))
     (loop while (and (< *pos* *len*)
@@ -108,6 +106,8 @@
                        (not (or (ws-p c) (ch= c "=") (ch= c ">") (ch= c "/")))))
           do (incf *pos*))
     (let ((name (string-downcase (subseq *html* start *pos*))))
+      (when (zerop (length name))
+        (return-from read-attr (values nil nil)))
       (skip-ws)
       (if (and (< *pos* *len*) (ch= (char *html* *pos*) "="))
           (progn
@@ -128,7 +128,9 @@
                            (let ((vstart *pos*))
                              (loop while (and (< *pos* *len*)
                                               (let ((c (char *html* *pos*)))
-                                                (not (or (ws-p c) (ch= c ">")))))
+                                                (not (or (ws-p c) (ch= c ">")
+                                                         (and (ch= c "/") (< (1+ *pos*) *len*)
+                                                              (ch= (char *html* (1+ *pos*)) ">"))))))
                                    do (incf *pos*))
                              (subseq *html* vstart *pos*))))))
               (values name (decode-entities val))))
@@ -186,6 +188,7 @@
                (setf *pos* (if end (+ end 2) *len*))))
             ((and (ch= c "<") (starts-with-p "</"))
              (setf *pos* (+ *pos* 2))
+             (skip-ws)
              (let ((name (read-name)))
                (let ((gt (position +gt+ *html* :start *pos*)))
                  (setf *pos* (if gt (1+ gt) *len*)))
@@ -207,7 +210,10 @@
                                (ch= (char *html* (1+ *pos*)) ">"))
                           (incf *pos* 2) (setf self t) (return))
                          (t (multiple-value-bind (an av) (read-attr)
-                              (if an (push (cons an av) attrs) (incf *pos*)))))))
+                              (cond (an
+                                     (unless (assoc an attrs :test #'string=)
+                                       (push (cons an av) attrs)))
+                                    (t (incf *pos*))))))))
                (add-element stack-ref name (nreverse attrs) self)))
             ((ch= c "<") (append-text "<") (incf *pos*))
             (t
@@ -217,7 +223,6 @@
                      do (incf *pos*))
                (append-text (subseq *html* start *pos*))))))))
     root))
-
 (defun normalize-space (s)
   (with-output-to-string (out)
     (let ((pending nil) (started nil))
@@ -236,7 +241,6 @@
         (t "")))
 (defun attr-value (el name)
   (cdr (assoc name (el-attrs el) :test #'string=)))
-
 (defun selector-ident-char-p (c)
   (or (alphanumericp c) (ch= c "-") (ch= c "_")))
 (defun read-selector-ident (s i)
